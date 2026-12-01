@@ -11,6 +11,29 @@
  * (Casting an out-of-range unsigned to int32_t is implementation-defined in C,
  *  but two's-complement wrap on every real compiler; C23 makes it defined.)
  */
+
+/**
+ * Work around for the limitation of delay being less than 24.9 days at 1Khz
+ * 1. Using a bigger register like 64-bit, which will have 1million days
+ * 2. Chaining shorter timers: It is a hardware or software technique where two or more
+ *    smaller-bit timers (such as two 16-bit timers) are linked together so the overflow 
+ *    of one drives the clock or count of the next, creating a 
+ *    single wider timer (such as a 32-bit timer).
+ *    
+ * This approach allows microcontrollers with limited timer bit-widths to measure long
+ *    time intervals or count large numbers of events without frequent CPU interrupts.
+ *
+ * Timer Chaining Works as following ways
+ * Cascade Mode (Hardware Chaining): 
+ *      Many microcontrollers (like STM32, AVR, or TI C2000) have internal interconnect 
+ *      routing. Timer A (the master) is configured to generate a trigger output (TRGO) 
+ *      every time it overflows. Timer B (the slave) is configured to use that trigger 
+ *      as its external clock source. Every 2¹⁶ ticks of Timer A increments Timer B by 1.
+ * Software Chaining: 
+ *      If hardware routing isn't available, Timer A triggers an Interrupt Service Routine (ISR)
+ *      on overflow, which increments a software counter variable in RAM (e.g., uint32_t overflow_count).
+ */
+
 #include <stdio.h>
 #include <stdint.h>
 
